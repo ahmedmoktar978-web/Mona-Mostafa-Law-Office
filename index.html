@@ -20178,6 +20178,19 @@ $('prevPage').onclick=()=>{if(currentPage>0)showPage(currentPage-1)};
 $('nextPage').onclick=()=>{if(currentPage<pages.length-1)showPage(currentPage+1)};
 $('deletePage').onclick=()=>{if(pages.length<=1)return;if(!confirm('حذف الصفحة الحالية من المستند؟'))return;pages.splice(currentPage,1);currentPage=Math.min(currentPage,pages.length-1);doc.innerHTML=pages[currentPage]||'';persistPages();updatePageStatus();msg('تم حذف الصفحة الحالية.');};
 
+function legacyScales(){
+ const c=document.createElement('canvas');c.width=900;c.height=220;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.strokeStyle=x.fillStyle='#000';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+ x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+ x.font='bold 48px Tahoma, Arial';x.fillText('مني مصطفى',350,78);
+ x.font='bold 25px Tahoma, Arial';x.fillText('بالاستئناف العالي ومجلس الدولة',350,145);
+ const L=(a,b,d,e)=>{x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()};
+ L(760,38,760,177);L(722,187,798,187);L(690,62,830,62);
+ for(const m of [700,820]){L(m,62,m-25,128);L(m,62,m+25,128);x.beginPath();x.moveTo(m-31,128);x.quadraticCurveTo(m,151,m+31,128);x.stroke()}
+ x.beginPath();x.arc(760,31,9,0,Math.PI*2);x.stroke();
+ return c.toDataURL('image/png');
+}
 function scales(){
  // الشعار المعتمد: الاسم والصفة على اليسار وميزان العدالة على اليمين.
  const c=document.createElement('canvas');c.width=1000;c.height=1000;const x=c.getContext('2d');
@@ -20199,7 +20212,7 @@ function scales(){
  return c.toDataURL('image/png');
 }
 function setLogo(src){logo.src=src||'';$('logoBox').hidden=!src;}
-const saved=get('logo');const logoVersion=get('logoDefaultVersion');if(logoVersion!=='3'){const builtIn=scales();put('logo',builtIn);put('logoDefaultVersion','3');setLogo(builtIn)}else setLogo(saved===null?scales():saved);
+const saved=get('logo');const logoVersion=get('logoDefaultVersion');if(saved===null||(logoVersion==='3'&&saved===legacyScales())){const builtIn=scales();put('logo',builtIn);setLogo(builtIn)}else setLogo(saved);put('logoDefaultVersion','4');
 $('def').onclick=()=>{const s=scales();setLogo(s);put('logo',s)};
 $('no').onclick=()=>{setLogo('');put('logo','')};
 $('up').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
