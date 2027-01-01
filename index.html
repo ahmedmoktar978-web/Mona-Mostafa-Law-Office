@@ -20265,11 +20265,23 @@ $('zoomReset').onclick=()=>{editorFont=28;applyEditorFont();msg('تم ضبط ح�
 addEventListener('resize',fit);fit();
 
 const dl=window.claude?.use?claude.use('downloads'):Promise.resolve(null);
-async function save(filename,make){
+function makeExportFilename(ext){
+ const sel=$('tpl'), chosen=sel&&sel.value?sel.options[sel.selectedIndex]?.text:'';
+ const base=(chosen||'مستند').replace(/[\\\\/:*?"<>|]/g,' ').replace(/\\s+/g,' ').trim()||'مستند';
+ const key='exportCounter:'+((sel&&sel.value)||'blank');
+ let count=Number(get(key)||0)+1;
+ put(key,String(count));
+ return base+' '+count+'.'+ext;
+}
+async function save(ext,make){
  msg('جاري تجهيز الملف…');
- try{const d=await dl;if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(await make());a.download=filename;document.body.appendChild(a);a.click();a.remove();msg('تم تنزيل '+filename);return}
-  await d.save({filename,data:await make()});msg('تم تجهيز '+filename)}
- catch(e){msg('ما اتحفظش: '+(e.code||e.message||'حاول تاني'))}
+ try{
+  const data=await make();
+  const filename=makeExportFilename(ext);
+  const d=await dl;
+  if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();msg('تم تنزيل '+filename);return}
+  await d.save({filename,data});msg('تم تجهيز '+filename);
+ }catch(e){msg('ما اتحفظش: '+(e.code||e.message||'حاول تاني'))}
 }
 
 async function word(){
@@ -20347,8 +20359,8 @@ async function pdf(){
  for(let i=1;i<=pagesEls.length;i++){pdfDoc.setPage(i);pdfDoc.setDrawColor(0,0,0);pdfDoc.setLineWidth(.4);pdfDoc.rect(6.35,6.35,197.3,284.3);}
  return pdfDoc.output('blob');
 }
-$('word').onclick=()=>save('مستند.docx',word);
-$('pdf').onclick=()=>save('مستند.pdf',pdf);
+$('word').onclick=()=>save('docx',word);
+$('pdf').onclick=()=>save('pdf',pdf);
 </script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=20')</script></body>
 </html>
