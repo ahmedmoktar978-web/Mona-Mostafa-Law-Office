@@ -20335,7 +20335,7 @@ async function word(){
 }
 async function pdf(){
  persistPages();await document.fonts.ready;
- const root=document.createElement('div');root.style.cssText='width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9';
+ const root=document.createElement('div');root.style.cssText='position:absolute;left:-10000px;top:0;width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9;';document.body.appendChild(root);
  pages.forEach((html,index)=>{
   const page=document.createElement('section');page.className='export-page'+(leftMargin&&index===0?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;height:1123px;min-height:1123px;overflow:hidden;padding:56px '+(leftMargin&&index===0?'112px':'64px')+' 56px 64px;background:#fff;color:#000;';
   if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:140px;max-width:360px;object-fit:contain;object-position:center';box.appendChild(im);page.appendChild(box)}
@@ -20346,7 +20346,7 @@ async function pdf(){
  });
  const pagesEls=[...root.children];
  if(!pagesEls.length)throw new Error('لا توجد صفحات للتصدير');
- const options={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:794,windowHeight:1123},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}};
+ const options={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,width:794,height:1123,windowWidth:794,windowHeight:1123,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}};
  if(typeof window.html2canvas!=='function')throw new Error('تعذر تحميل مكتبة تصوير الصفحة؛ تحقق من الاتصال بالإنترنت ثم أعد المحاولة');
  const firstCanvas=await window.html2canvas(pagesEls[0],options.html2canvas);
  const firstImage=firstCanvas.toDataURL('image/jpeg',.98);
@@ -20358,7 +20358,7 @@ async function pdf(){
   pdfDoc.addPage('a4','portrait');pdfDoc.setPage(i+1);pdfDoc.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',0,0,210,297,undefined,'FAST');
  }
  for(let i=1;i<=pagesEls.length;i++){pdfDoc.setPage(i);pdfDoc.setDrawColor(0,0,0);pdfDoc.setLineWidth(.4);pdfDoc.rect(6.35,6.35,197.3,284.3);}
- return pdfDoc.output('blob');
+ const result=pdfDoc.output('blob');root.remove();return result;
 }
 $('word').onclick=()=>save('docx',word);
 $('pdf').onclick=()=>save('pdf',pdf);
