@@ -20345,8 +20345,22 @@ async function word(){
  });
  return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:1000,right:1000},borders:{pageBorders:{display:'allPages',offsetFrom:'page',zOrder:'front'},pageBorderTop:{style:'single',size:8,color:'000000',space:18},pageBorderBottom:{style:'single',size:8,color:'000000',space:18},pageBorderLeft:{style:'single',size:8,color:'000000',space:18},pageBorderRight:{style:'single',size:8,color:'000000',space:18}}}},children:out}]}));
 }
+async function loadHtml2Pdf(){
+ if(typeof window.html2pdf==='function')return window.html2pdf;
+ await new Promise((resolve,reject)=>{
+  let script=document.querySelector('script[data-html2pdf-fallback]');
+  if(script){if(script.dataset.loaded==='1')return resolve();script.addEventListener('load',resolve,{once:true});script.addEventListener('error',()=>reject(new Error('تعذر تحميل مكتبة PDF؛ تحقق من الاتصال بالإنترنت ثم أعد المحاولة')),{once:true});return;}
+  script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';script.async=true;script.dataset.html2pdfFallback='1';
+  script.onload=()=>{script.dataset.loaded='1';resolve();};
+  script.onerror=()=>reject(new Error('تعذر تحميل مكتبة PDF؛ تحقق من الاتصال بالإنترنت ثم أعد المحاولة'));
+  document.head.appendChild(script);
+ });
+ if(typeof window.html2pdf!=='function')throw new Error('مكتبة html2pdf لم تكتمل؛ أعد تحميل الصفحة ثم حاول مرة أخرى');
+ return window.html2pdf;
+}
 async function pdf(){
  persistPages();await document.fonts.ready;
+ const html2pdfFactory=await loadHtml2Pdf();
  const root=document.createElement('div');root.style.cssText='position:absolute;left:-10000px;top:0;width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9;';document.body.appendChild(root);
  pages.forEach((html,index)=>{
   const page=document.createElement('section');page.className='export-page'+(leftMargin&&index===0?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;height:1123px;min-height:1123px;overflow:hidden;padding:56px '+(leftMargin&&index===0?'112px':'64px')+' 56px 64px;background:#fff;color:#000;';
@@ -20362,7 +20376,7 @@ async function pdf(){
  if(typeof window.html2canvas!=='function')throw new Error('تعذر تحميل مكتبة تصوير الصفحة؛ تحقق من الاتصال بالإنترنت ثم أعد المحاولة');
  const firstCanvas=await window.html2canvas(pagesEls[0],options.html2canvas);
  const firstImage=firstCanvas.toDataURL('image/jpeg',.98);
- const pdfDoc=await html2pdf().set(options).from(firstCanvas).toPdf().get('pdf');
+ const pdfDoc=await html2pdfFactory().set(options).from(firstCanvas).toPdf().get('pdf');
  // Use physical A4 dimensions in millimetres; CSS-pixel page sizes caused clipped half-page output.
  pdfDoc.deletePage(1);pdfDoc.addPage('a4','portrait');pdfDoc.setPage(1);pdfDoc.addImage(firstImage,'JPEG',0,0,210,297,undefined,'FAST');
  for(let i=1;i<pagesEls.length;i++){
@@ -20375,7 +20389,7 @@ async function pdf(){
 $('word').onclick=()=>save('docx',word);
 $('pdf').onclick=()=>save('pdf',pdf);
 </script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=23')</script><script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=24')</script><script>
 (function(){
  const header=document.querySelector('header');
  const toggle=document.getElementById('toggleTools');
