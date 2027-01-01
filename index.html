@@ -19,8 +19,8 @@ button,select,.file{font:inherit;font-size:14px;background:var(--bar);color:var(
 #msg{text-align:center;font-size:13px;min-height:18px;margin:6px}
 #wrap{padding:0 8px 30px}
 #page{position:relative;width:794px;min-height:1123px;margin:auto;background:#fff;color:#000;box-sizing:border-box;padding:56px 64px;font-family:'Times New Roman',Tahoma,serif;font-size:20px;line-height:1.9;direction:rtl}
-#logoBox{text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px}
-#logo{height:100px;max-width:260px;object-fit:contain}
+#logoBox{text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:20px}
+#logo{height:110px;max-width:520px;width:100%;object-fit:contain}
 #page.write{width:auto;min-height:60vh;padding:16px;font-size:22px}#page.write #doc{font-size:var(--edit-font,28px);line-height:1.85}#page.write{max-width:none}#doc{overflow-wrap:anywhere}button:focus-visible,select:focus-visible{outline:3px solid #6fbfa2;outline-offset:2px}.tool-note{font-size:12px;color:var(--ink);text-align:center;margin:2px 0}
 #doc{outline:none;min-height:800px}#page.write.left-margin{padding-left:112px}#page.left-margin{padding-left:112px}#page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:200px;bottom:56px;width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#page.left-margin #doc{padding-left:0}
 .export-page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:200px;bottom:56px;width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#doc div,#doc p{margin:0}
@@ -20179,17 +20179,23 @@ $('nextPage').onclick=()=>{if(currentPage<pages.length-1)showPage(currentPage+1)
 $('deletePage').onclick=()=>{if(pages.length<=1)return;if(!confirm('حذف الصفحة الحالية من المستند؟'))return;pages.splice(currentPage,1);currentPage=Math.min(currentPage,pages.length-1);doc.innerHTML=pages[currentPage]||'';persistPages();updatePageStatus();msg('تم حذف الصفحة الحالية.');};
 
 function scales(){
- const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
- x.strokeStyle=x.fillStyle='#174c3c';x.lineWidth=8;x.lineCap='round';x.lineJoin='round';
- const L=(...p)=>{x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()};
- x.beginPath();x.arc(150,150,142,0,7);x.stroke();
- L(150,62,150,232);L(108,232,192,232);L(72,92,228,92);
- for(const m of [72,228]){L(m-34,164,m,92,m+34,164);x.beginPath();x.arc(m,164,34,0,Math.PI);x.fill()}
- x.beginPath();x.arc(150,60,12,0,7);x.fill();
+ const c=document.createElement('canvas');c.width=720;c.height=220;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.strokeStyle=x.fillStyle='#000';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+ x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+ x.font='bold 48px Tahoma, Arial';x.fillText('مني مصطفى',300,82);
+ x.font='bold 30px Tahoma, Arial';x.fillText('مكتب محاماة',300,145);
+ const L=(a,b,d,e)=>{x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()};
+ L(590,38,590,177);L(552,187,628,187);L(520,62,660,62);
+ for(const m of [530,650]){
+  L(m,62,m-25,128);L(m,62,m+25,128);
+  x.beginPath();x.moveTo(m-31,128);x.quadraticCurveTo(m,151,m+31,128);x.stroke();
+ }
+ x.beginPath();x.arc(590,31,9,0,Math.PI*2);x.stroke();
  return c.toDataURL('image/png');
 }
 function setLogo(src){logo.src=src||'';$('logoBox').hidden=!src;}
-const saved=get('logo');setLogo(saved===null?scales():saved);
+const saved=get('logo');const logoVersion=get('logoDefaultVersion');if(logoVersion!=='2'){const builtIn=scales();put('logo',builtIn);put('logoDefaultVersion','2');setLogo(builtIn)}else setLogo(saved===null?scales():saved);
 $('def').onclick=()=>{const s=scales();setLogo(s);put('logo',s)};
 $('no').onclick=()=>{setLogo('');put('logo','')};
 $('up').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
@@ -20280,7 +20286,7 @@ function word(){
  pages.forEach((html,index)=>{if(index)out.push(new D.Paragraph({children:[new D.PageBreak()]}));const source=document.createElement('div');source.innerHTML=html||'';source.childNodes.forEach(c=>walk(c,{s:30}));flush();});
  if(logo.getAttribute('src')){
   const bytes=Uint8Array.from(atob(logo.src.split(',')[1]),c=>c.charCodeAt(0)),h=90,w=h*logo.naturalWidth/logo.naturalHeight,k=Math.min(1,250/w);
-  out.unshift(new D.Paragraph({alignment:'center',border:{bottom:{style:'double',size:8,color:'174C3C',space:6}},children:[new D.ImageRun({data:bytes,transformation:{width:w*k,height:h*k}})]}));
+  out.unshift(new D.Paragraph({alignment:'center',border:{bottom:{style:'double',size:8,color:'000000',space:6}},children:[new D.ImageRun({data:bytes,transformation:{width:w*k,height:h*k}})]}));
  }
  return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:leftMargin?1700:1000,right:1000}}},children:out}]}));
 }
@@ -20289,7 +20295,7 @@ async function pdf(){
  const root=document.createElement('div');root.style.cssText='width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9';
  pages.forEach((html,index)=>{
   const page=document.createElement('section');page.className='export-page'+(leftMargin?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;min-height:1123px;padding:56px '+(leftMargin?'112px':'64px')+' 56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
-  if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:100px;max-width:260px;object-fit:contain';box.appendChild(im);page.appendChild(box)}
+  if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:100px;max-width:260px;object-fit:contain';box.appendChild(im);page.appendChild(box)}
   const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:800px;';page.appendChild(content);root.appendChild(page);
  });
  return html2pdf().set({margin:0,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],before:'.export-page:not(:first-child)'}}).from(root).outputPdf('blob');
