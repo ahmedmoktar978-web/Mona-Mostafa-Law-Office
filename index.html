@@ -20212,7 +20212,7 @@ function scales(){
  return c.toDataURL('image/png');
 }
 function setLogo(src){logo.src=src||'';$('logoBox').hidden=!src;}
-const defaultLogo='logo.png?v=6';const saved=get('logo');const logoVersion=get('logoDefaultVersion');if(logoVersion!=='6'){put('logo',defaultLogo);setLogo(defaultLogo)}else if(saved===null){put('logo',defaultLogo);setLogo(defaultLogo)}else setLogo(saved);put('logoDefaultVersion','6');
+const defaultLogo='logo.png?v=7';const saved=get('logo');const logoVersion=get('logoDefaultVersion');if(logoVersion!=='7'){put('logo',defaultLogo);setLogo(defaultLogo)}else if(saved===null){put('logo',defaultLogo);setLogo(defaultLogo)}else setLogo(saved);put('logoDefaultVersion','7');
 $('def').onclick=()=>{setLogo(defaultLogo);put('logo',defaultLogo)};
 $('no').onclick=()=>{setLogo('');put('logo','')};
 $('up').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
