@@ -20333,17 +20333,17 @@ async function pdf(){
  });
  const pagesEls=[...root.children];
  if(!pagesEls.length)throw new Error('لا توجد صفحات للتصدير');
- const options={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait',compress:true,hotfixes:['px_scaling']}};
+ const options={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:794,windowHeight:1123},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}};
  const firstCanvas=await html2canvas(pagesEls[0],options.html2canvas);
  const firstImage=firstCanvas.toDataURL('image/jpeg',.98);
  const pdfDoc=await html2pdf().set(options).from(pagesEls[0]).toPdf().get('pdf');
- // Rebuild the first page from its exact A4 canvas, then append each remaining page independently.
- pdfDoc.deletePage(1);pdfDoc.addPage([794,1123],'portrait');pdfDoc.setPage(1);pdfDoc.addImage(firstImage,'JPEG',0,0,794,1123,undefined,'FAST');
+ // Use physical A4 dimensions in millimetres; CSS-pixel page sizes caused clipped half-page output.
+ pdfDoc.deletePage(1);pdfDoc.addPage('a4','portrait');pdfDoc.setPage(1);pdfDoc.addImage(firstImage,'JPEG',0,0,210,297,undefined,'FAST');
  for(let i=1;i<pagesEls.length;i++){
   const canvas=await html2canvas(pagesEls[i],options.html2canvas);
-  pdfDoc.addPage([794,1123],'portrait');pdfDoc.setPage(i+1);pdfDoc.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',0,0,794,1123,undefined,'FAST');
+  pdfDoc.addPage('a4','portrait');pdfDoc.setPage(i+1);pdfDoc.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',0,0,210,297,undefined,'FAST');
  }
- for(let i=1;i<=pagesEls.length;i++){pdfDoc.setPage(i);pdfDoc.setDrawColor(0,0,0);pdfDoc.setLineWidth(1.5);pdfDoc.rect(24,24,746,1075);}
+ for(let i=1;i<=pagesEls.length;i++){pdfDoc.setPage(i);pdfDoc.setDrawColor(0,0,0);pdfDoc.setLineWidth(.4);pdfDoc.rect(6.35,6.35,197.3,284.3);}
  return pdfDoc.output('blob');
 }
 $('word').onclick=()=>save('مستند.docx',word);
