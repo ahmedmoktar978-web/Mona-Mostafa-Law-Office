@@ -22,7 +22,7 @@ button,select,.file{font:inherit;font-size:14px;background:var(--bar);color:var(
 #logoBox{text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px}
 #logo{height:100px;max-width:260px;object-fit:contain}
 #page.write{width:auto;min-height:60vh;padding:16px;font-size:22px}#page.write #doc{font-size:var(--edit-font,28px);line-height:1.85}#page.write{max-width:none}#doc{overflow-wrap:anywhere}button:focus-visible,select:focus-visible{outline:3px solid #6fbfa2;outline-offset:2px}.tool-note{font-size:12px;color:var(--ink);text-align:center;margin:2px 0}
-#doc{outline:none;min-height:800px}
+#doc{outline:none;min-height:800px}#page.left-margin{padding-left:112px}#page.left-margin #doc{border-left:1.5px solid #777;padding-left:22px}
 #doc div,#doc p{margin:0}
 </style>
 </head>
@@ -37,7 +37,7 @@ button,select,.file{font:inherit;font-size:14px;background:var(--bar);color:var(
 </div>
 <div class="row">
 <label class="file">ارفع لوجو<input type="file" id="up" accept="image/*"></label>
-<button id="zoom">تكبير</button><button id="zoomOut" type="button" aria-label="تصغير الكتابة">A−</button><button id="zoomIn" type="button" aria-label="تكبير الكتابة">A+</button><button id="zoomReset" type="button">الحجم الطبيعي</button><button id="addPage" type="button">＋ إضافة صفحة</button><button id="prevPage" type="button">◀ السابقة</button><span id="pageStatus" aria-live="polite" style="padding:5px 8px;font-size:13px">صفحة 1 من 1</span><button id="nextPage" type="button">التالية ▶</button><button id="deletePage" type="button">حذف الصفحة</button><button id="newTpl" type="button">＋ نموذج جديد</button><button id="saveTpl" type="button">حفظ كنموذج</button><button id="updateTpl" type="button">تحديث النموذج</button><button id="deleteTpl" type="button">حذف النموذج المخصص</button><button id="def">لوجو المحاماة</button><button id="no">بدون لوجو</button>
+<button id="zoom">تكبير</button><button id="zoomOut" type="button" aria-label="تصغير الكتابة">A−</button><button id="zoomIn" type="button" aria-label="تكبير الكتابة">A+</button><button id="zoomReset" type="button">الحجم الطبيعي</button><button id="addPage" type="button">＋ إضافة صفحة</button><button id="toggleMargin" type="button" aria-pressed="false">＋ إضافة هامش شمال</button><button id="prevPage" type="button">◀ السابقة</button><span id="pageStatus" aria-live="polite" style="padding:5px 8px;font-size:13px">صفحة 1 من 1</span><button id="nextPage" type="button">التالية ▶</button><button id="deletePage" type="button">حذف الصفحة</button><button id="newTpl" type="button">＋ نموذج جديد</button><button id="saveTpl" type="button">حفظ كنموذج</button><button id="updateTpl" type="button">تحديث النموذج</button><button id="deleteTpl" type="button">حذف النموذج المخصص</button><button id="def">لوجو المحاماة</button><button id="no">بدون لوجو</button>
 <button class="save" id="word">حفظ Word</button><button class="save" id="pdf">حفظ PDF</button>
 </div>
 </header>
@@ -20167,7 +20167,9 @@ var __async = (__this, __arguments, generator) => {
 const $=id=>document.getElementById(id), doc=$('doc'), logo=$('logo'), msg=t=>$('msg').textContent=t;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){msg('المتصفح مش قادر يحفظ المسودة، احفظ الملف Word')}};
-let pages=[],currentPage=0;
+let pages=[],currentPage=0,leftMargin=get('leftMargin')==='1';
+function applyPageMargin(){ $('page').classList.toggle('left-margin',leftMargin);$('toggleMargin').textContent=leftMargin?'إزالة الهامش الشمال':'＋ إضافة هامش شمال';$('toggleMargin').setAttribute('aria-pressed',String(leftMargin)); }
+$('toggleMargin').onclick=()=>{leftMargin=!leftMargin;put('leftMargin',leftMargin?'1':'0');applyPageMargin();msg(leftMargin?'تمت إضافة هامش على الجانب الشمال لكل صفحات المستند.':'تمت إزالة الهامش الشمال من صفحات المستند.');};
 function persistPages(){if(!Array.isArray(pages)||!pages.length)pages=[''];pages[currentPage]=doc.innerHTML;put('pages',JSON.stringify(pages));put('text',pages[0]||'');}
 function updatePageStatus(){const el=$('pageStatus');if(el)el.textContent='صفحة '+(currentPage+1)+' من '+pages.length;$('prevPage').disabled=currentPage===0;$('nextPage').disabled=currentPage>=pages.length-1;$('deletePage').disabled=pages.length<=1;}
 function showPage(index){persistPages();currentPage=Math.max(0,Math.min(index,pages.length-1));doc.innerHTML=pages[currentPage]||'';updatePageStatus();doc.focus();}
@@ -20218,19 +20220,19 @@ const builtinNames={claim:'عريضة دعوى',appeal:'صحيفة استئنا�
 const customTemplates=()=>{try{return JSON.parse(get('customTemplates')||'{}')}catch(e){return {}}};
 function refreshTemplateOptions(){const sel=$('tpl'),keep=sel.value;sel.innerHTML='<option value="">اختار نوع المستند…</option>';Object.entries(builtinNames).forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;sel.appendChild(o)});const custom=customTemplates();if(Object.keys(custom).length){const group=document.createElement('optgroup');group.label='نماذجي المحفوظة';Object.entries(custom).forEach(([k,v])=>{const o=document.createElement('option');o.value='custom:'+k;o.textContent=v.name;group.appendChild(o)});sel.appendChild(group)}if([...sel.options].some(o=>o.value===keep))sel.value=keep}
 refreshTemplateOptions();
-$('newTpl').onclick=()=>{if(!confirm('بدء نموذج جديد فارغ؟ سيتم حفظ المستند الحالي كمسودة قبل البدء.'))return;persistPages();pages=[''];currentPage=0;doc.innerHTML='';$('tpl').value='';updatePageStatus();doc.focus();msg('بدأت نموذجاً فارغاً. اكتب محتواه ثم اضغط «حفظ كنموذج».')};
+$('newTpl').onclick=()=>{if(!confirm('بدء نموذج جديد فارغ؟ سيتم حفظ المستند الحالي كمسودة قبل البدء.'))return;persistPages();pages=[''];currentPage=0;doc.innerHTML='';$('tpl').value='';applyPageMargin();updatePageStatus();doc.focus();msg('بدأت نموذجاً فارغاً. اكتب محتواه ثم اضغط «حفظ كنموذج».')};
 $('saveTpl').onclick=()=>{persistPages();const name=prompt('اكتب اسماً واضحاً للنموذج الجديد:');if(!name||!name.trim())return;const all=customTemplates(),id='t'+Date.now();all[id]={name:name.trim(),pages:[...pages]};put('customTemplates',JSON.stringify(all));refreshTemplateOptions();$('tpl').value='custom:'+id;msg('تم حفظ النموذج بكل صفحاته ضمن النماذج المحفوظة على هذا المتصفح.')};
 $('updateTpl').onclick=()=>{const v=$('tpl').value;if(!v.startsWith('custom:')){msg('اختر نموذجاً محفوظاً من القائمة أولاً.');return}persistPages();const id=v.slice(7),all=customTemplates();if(!all[id]){msg('النموذج غير موجود.');return}if(!confirm('تحديث النموذج المحفوظ بكل التعديلات والصفحات الحالية؟'))return;all[id]={...all[id],pages:[...pages]};delete all[id].html;put('customTemplates',JSON.stringify(all));msg('تم تحديث النموذج المحفوظ بكل صفحاته.')};
 $('deleteTpl').onclick=()=>{const v=$('tpl').value;if(!v.startsWith('custom:')){msg('اختر نموذجاً من «نماذجي المحفوظة» أولاً.');return}const id=v.slice(7),all=customTemplates();if(!all[id])return;if(confirm('هل تريد حذف النموذج المخصص؟')){delete all[id];put('customTemplates',JSON.stringify(all));refreshTemplateOptions();msg('تم حذف النموذج المخصص.')}};
 
 try{const stored=JSON.parse(get('pages')||'null');pages=Array.isArray(stored)&&stored.length?stored:[get('text')||claim];}catch(e){pages=[get('text')||claim];}
-doc.innerHTML=pages[0]||'';updatePageStatus();
+doc.innerHTML=pages[0]||'';applyPageMargin();updatePageStatus();
 doc.oninput=()=>persistPages();
 doc.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
 $('tpl').onchange=e=>{const v=e.target.value;if(!v)return;
- if(v.startsWith('custom:')){const item=customTemplates()[v.slice(7)];if(!item){msg('النموذج غير متاح.');return}if(!confirm('فتح النموذج سيستبدل محتوى المستند الحالي. هل تريد المتابعة؟'))return;persistPages();pages=Array.isArray(item.pages)&&item.pages.length?[...item.pages]:[item.html||''];currentPage=0;doc.innerHTML=pages[0]||'';updatePageStatus();msg('تم فتح النموذج المحفوظ بكل صفحاته. يمكنك تعديله ثم الضغط على «تحديث النموذج».');return}
+ if(v.startsWith('custom:')){const item=customTemplates()[v.slice(7)];if(!item){msg('النموذج غير متاح.');return}if(!confirm('فتح النموذج سيستبدل محتوى المستند الحالي. هل تريد المتابعة؟'))return;persistPages();pages=Array.isArray(item.pages)&&item.pages.length?[...item.pages]:[item.html||''];currentPage=0;doc.innerHTML=pages[0]||'';applyPageMargin();updatePageStatus();msg('تم فتح النموذج المحفوظ بكل صفحاته. يمكنك تعديله ثم الضغط على «تحديث النموذج».');return}
  let html=T[v];if(!html){msg('النموذج غير متاح.');return}
- persistPages();pages=[html];currentPage=0;doc.innerHTML=html;updatePageStatus();msg('تم فتح النموذج في المستند. يمكنك تعديله وإضافة صفحات ثم تصديره أو حفظه كنموذج خاص.');};
+ persistPages();pages=[html];currentPage=0;doc.innerHTML=html;applyPageMargin();updatePageStatus();msg('تم فتح النموذج في المستند. يمكنك تعديله وإضافة صفحات ثم تصديره أو حفظه كنموذج خاص.');};
 document.querySelectorAll('[data-c]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{doc.focus();document.execCommand(b.dataset.c);persistPages()}});
 let range;document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&doc.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
 $('size').onchange=e=>{const v=e.target.value;e.target.value='';if(!v||!range)return;doc.focus();const s=getSelection();s.removeAllRanges();s.addRange(range);document.execCommand('fontSize',false,v);persistPages()};
@@ -20280,15 +20282,15 @@ function word(){
   const bytes=Uint8Array.from(atob(logo.src.split(',')[1]),c=>c.charCodeAt(0)),h=90,w=h*logo.naturalWidth/logo.naturalHeight,k=Math.min(1,250/w);
   out.unshift(new D.Paragraph({alignment:'center',border:{bottom:{style:'double',size:8,color:'174C3C',space:6}},children:[new D.ImageRun({data:bytes,transformation:{width:w*k,height:h*k}})]}));
  }
- return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:1000,right:1000}}},children:out}]}));
+ return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:leftMargin?1700:1000,right:1000}}},children:out}]}));
 }
 async function pdf(){
  persistPages();await document.fonts.ready;
  const root=document.createElement('div');root.style.cssText='width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9';
  pages.forEach((html,index)=>{
-  const page=document.createElement('section');page.className='export-page';page.style.cssText='box-sizing:border-box;width:794px;min-height:1123px;padding:56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
+  const page=document.createElement('section');page.className='export-page';page.style.cssText='box-sizing:border-box;width:794px;min-height:1123px;padding:56px '+(leftMargin?'112px':'64px')+' 56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
   if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:100px;max-width:260px;object-fit:contain';box.appendChild(im);page.appendChild(box)}
-  const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:800px';page.appendChild(content);root.appendChild(page);
+  const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:800px;'+(leftMargin?'border-left:1.5px solid #777;padding-left:22px;':'');page.appendChild(content);root.appendChild(page);
  });
  return html2pdf().set({margin:0,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],before:'.export-page:not(:first-child)'}}).from(root).outputPdf('blob');
 }
