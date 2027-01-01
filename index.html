@@ -20281,8 +20281,15 @@ async function save(filename,make){
  catch(e){msg('ما اتحفظش: '+(e.code||e.message||'حاول تاني'))}
 }
 
-function word(){
+async function word(){
+ persistPages();await document.fonts.ready;
  const D=docx, out=[], al={center:'center',left:'end',right:'start',justify:'both'}, sizes={1:20,2:24,3:30,4:34,5:40,6:52,7:64};
+ let logoBytes=null,logoW=0,logoH=0;
+ if(logo.getAttribute('src')&&logo.complete&&logo.naturalWidth){
+  const c=document.createElement('canvas');c.width=logo.naturalWidth;c.height=logo.naturalHeight;c.getContext('2d').drawImage(logo,0,0);
+  const b64=c.toDataURL('image/png').split(',')[1];logoBytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  logoH=90;logoW=logoH*logo.naturalWidth/logo.naturalHeight;const scale=Math.min(1,250/logoW);logoW*=scale;logoH*=scale;
+ }
  let runs=[],align='start';
  const flush=(force)=>{if(runs.length||force)out.push(new D.Paragraph({bidirectional:true,alignment:align,children:runs}));runs=[]};
  function walk(n,f){
@@ -20300,11 +20307,11 @@ function word(){
   n.childNodes.forEach(c=>walk(c,g));
   if(block){flush(t==='DIV'&&out.length===before);align=old}
  }
- pages.forEach((html,index)=>{if(index)out.push(new D.Paragraph({children:[new D.PageBreak()]}));const source=document.createElement('div');source.innerHTML=html||'';source.childNodes.forEach(c=>walk(c,{s:30}));flush();});
- if(logo.getAttribute('src')){
-  const bytes=Uint8Array.from(atob(logo.src.split(',')[1]),c=>c.charCodeAt(0)),h=90,w=h*logo.naturalWidth/logo.naturalHeight,k=Math.min(1,250/w);
-  out.unshift(new D.Paragraph({alignment:'center',border:{bottom:{style:'double',size:8,color:'000000',space:6}},children:[new D.ImageRun({data:bytes,transformation:{width:w*k,height:h*k}})]}));
- }
+ pages.forEach((html,index)=>{
+  if(index)out.push(new D.Paragraph({children:[new D.PageBreak()]}));
+  if(logoBytes)out.push(new D.Paragraph({alignment:'center',border:{bottom:{style:'double',size:8,color:'000000',space:6}},children:[new D.ImageRun({data:logoBytes,transformation:{width:logoW,height:logoH}})]}));
+  const source=document.createElement('div');source.innerHTML=html||'';source.childNodes.forEach(c=>walk(c,{s:30}));flush();
+ });
  return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:leftMargin?1700:1000,right:1000}}},children:out}]}));
 }
 async function pdf(){
