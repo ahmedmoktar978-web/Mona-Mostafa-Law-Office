@@ -1,4 +1,4 @@
-const CACHE='lawyer-app-v24';
+const CACHE='lawyer-app-v25';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./logo-mona-mustafa.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
