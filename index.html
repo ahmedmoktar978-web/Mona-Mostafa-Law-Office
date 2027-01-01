@@ -20318,23 +20318,36 @@ async function word(){
    out.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},columnWidths:[9906],layout:D.TableLayoutType.FIXED,bidi:true,rows:[new D.TableRow({height:{value:13000,rule:D.HeightRule.AT_LEAST},children:[contentCell]})]}));
   }
  });
- return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:1000,right:1000}}},children:out}]}));
+ return D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:1000,right:1000},borders:{pageBorders:{display:'allPages',offsetFrom:'page',zOrder:'front'},pageBorderTop:{style:'single',size:8,color:'000000',space:18},pageBorderBottom:{style:'single',size:8,color:'000000',space:18},pageBorderLeft:{style:'single',size:8,color:'000000',space:18},pageBorderRight:{style:'single',size:8,color:'000000',space:18}}}},children:out}]}));
 }
 async function pdf(){
  persistPages();await document.fonts.ready;
  const root=document.createElement('div');root.style.cssText='width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9';
  pages.forEach((html,index)=>{
-  const page=document.createElement('section');page.className='export-page'+(leftMargin&&index===0?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;height:1123px;min-height:1123px;padding:56px '+(leftMargin&&index===0?'112px':'64px')+' 56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
+  const page=document.createElement('section');page.className='export-page'+(leftMargin&&index===0?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;height:1123px;min-height:1123px;overflow:hidden;padding:56px '+(leftMargin&&index===0?'112px':'64px')+' 56px 64px;background:#fff;color:#000;';
   if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:140px;max-width:360px;object-fit:contain;object-position:center';box.appendChild(im);page.appendChild(box)}
   else{const box=document.createElement('div');box.style.cssText='height:0;border-bottom:3px double #000;margin-bottom:20px';page.appendChild(box)}
-  const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:0;';page.appendChild(content);
+  const content=document.createElement('div');content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:0;position:relative;z-index:1;';page.appendChild(content);
   if(leftMargin&&index===0){const logoBox=page.querySelector('div');const top=logoBox?56+(logo.getAttribute('src')?140:0)+10+3+20+8:89;page.style.setProperty('--margin-top',top+'px');page.style.setProperty('--margin-height',(1123-top-24)+'px');}
   root.appendChild(page);
  });
- return html2pdf().set({margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:794,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css'],before:'.export-page:not(:first-child)'}}).from(root).outputPdf('blob');
+ const pagesEls=[...root.children];
+ if(!pagesEls.length)throw new Error('لا توجد صفحات للتصدير');
+ const options={margin:0,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait',compress:true,hotfixes:['px_scaling']}};
+ const firstCanvas=await html2canvas(pagesEls[0],options.html2canvas);
+ const firstImage=firstCanvas.toDataURL('image/jpeg',.98);
+ const pdfDoc=await html2pdf().set(options).from(pagesEls[0]).toPdf().get('pdf');
+ // Rebuild the first page from its exact A4 canvas, then append each remaining page independently.
+ pdfDoc.deletePage(1);pdfDoc.addPage([794,1123],'portrait');pdfDoc.setPage(1);pdfDoc.addImage(firstImage,'JPEG',0,0,794,1123,undefined,'FAST');
+ for(let i=1;i<pagesEls.length;i++){
+  const canvas=await html2canvas(pagesEls[i],options.html2canvas);
+  pdfDoc.addPage([794,1123],'portrait');pdfDoc.setPage(i+1);pdfDoc.addImage(canvas.toDataURL('image/jpeg',.98),'JPEG',0,0,794,1123,undefined,'FAST');
+ }
+ for(let i=1;i<=pagesEls.length;i++){pdfDoc.setPage(i);pdfDoc.setDrawColor(0,0,0);pdfDoc.setLineWidth(1.5);pdfDoc.rect(24,24,746,1075);}
+ return pdfDoc.output('blob');
 }
 $('word').onclick=()=>save('مستند.docx',word);
 $('pdf').onclick=()=>save('مستند.pdf',pdf);
 </script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=17')</script></body>
 </html>
