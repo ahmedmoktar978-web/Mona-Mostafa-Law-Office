@@ -20192,7 +20192,7 @@ function legacyScales(){
  return c.toDataURL('image/png');
 }
 function setLogo(src){logo.src=src||'';$('logoBox').hidden=!src;}
-const defaultLogo='logo-mona-mustafa.svg?v=1';
+const defaultLogo='logo-mona-mustafa.svg?v=2';
 const saved=get('logo');const logoVersion=get('logoDefaultVersion');
 if(logoVersion!=='9'){put('logo',defaultLogo);setLogo(defaultLogo)}
 else if(saved===null){put('logo',defaultLogo);setLogo(defaultLogo)}
