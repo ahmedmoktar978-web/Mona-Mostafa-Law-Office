@@ -18,12 +18,12 @@ button,select,.file{font:inherit;font-size:14px;background:var(--bar);color:var(
 .file input{position:absolute;width:1px;opacity:0}
 #msg{text-align:center;font-size:13px;min-height:18px;margin:6px}
 #wrap{padding:0 8px 30px}
-#page{width:794px;min-height:1123px;margin:auto;background:#fff;color:#000;box-sizing:border-box;padding:56px 64px;font-family:'Times New Roman',Tahoma,serif;font-size:20px;line-height:1.9;direction:rtl}
+#page{position:relative;width:794px;min-height:1123px;margin:auto;background:#fff;color:#000;box-sizing:border-box;padding:56px 64px;font-family:'Times New Roman',Tahoma,serif;font-size:20px;line-height:1.9;direction:rtl}
 #logoBox{text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px}
 #logo{height:100px;max-width:260px;object-fit:contain}
 #page.write{width:auto;min-height:60vh;padding:16px;font-size:22px}#page.write #doc{font-size:var(--edit-font,28px);line-height:1.85}#page.write{max-width:none}#doc{overflow-wrap:anywhere}button:focus-visible,select:focus-visible{outline:3px solid #6fbfa2;outline-offset:2px}.tool-note{font-size:12px;color:var(--ink);text-align:center;margin:2px 0}
-#doc{outline:none;min-height:800px}#page.write.left-margin{padding-left:112px}#page.left-margin{padding-left:112px}#page.left-margin #doc{border-left:1.5px solid #777;padding-left:22px}
-#doc div,#doc p{margin:0}
+#doc{outline:none;min-height:800px}#page.write.left-margin{padding-left:112px}#page.left-margin{padding-left:112px}#page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:56px;bottom:56px;width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#page.left-margin #doc{padding-left:0}
+.export-page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:56px;bottom:56px;width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#doc div,#doc p{margin:0}
 </style>
 </head>
 <body>
@@ -20288,9 +20288,9 @@ async function pdf(){
  persistPages();await document.fonts.ready;
  const root=document.createElement('div');root.style.cssText='width:794px;background:#fff;color:#000;direction:rtl;font-family:Times New Roman,Tahoma,serif;font-size:20px;line-height:1.9';
  pages.forEach((html,index)=>{
-  const page=document.createElement('section');page.className='export-page';page.style.cssText='box-sizing:border-box;width:794px;min-height:1123px;padding:56px '+(leftMargin?'112px':'64px')+' 56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
+  const page=document.createElement('section');page.className='export-page'+(leftMargin?' left-margin':'');page.style.cssText='position:relative;box-sizing:border-box;width:794px;min-height:1123px;padding:56px '+(leftMargin?'112px':'64px')+' 56px 64px;background:#fff;color:#000;'+(index?'page-break-before:always;break-before:page;':'');
   if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #174c3c;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:100px;max-width:260px;object-fit:contain';box.appendChild(im);page.appendChild(box)}
-  const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:800px;'+(leftMargin?'border-left:1.5px solid #777;padding-left:22px;':'');page.appendChild(content);root.appendChild(page);
+  const content=document.createElement('div');content.id='doc';content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:800px;';page.appendChild(content);root.appendChild(page);
  });
  return html2pdf().set({margin:0,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],before:'.export-page:not(:first-child)'}}).from(root).outputPdf('blob');
 }
