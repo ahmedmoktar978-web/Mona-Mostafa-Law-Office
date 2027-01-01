@@ -26,8 +26,8 @@ button,select,.file{font:inherit;font-size:14px;background:var(--bar);color:var(
 #page::after{content:"";position:absolute;z-index:0;pointer-events:none;left:24px;right:24px;top:24px;bottom:24px;border:1.5px solid #000;box-sizing:border-box}
 .export-page::after{content:"";position:absolute;z-index:0;pointer-events:none;left:24px;right:24px;top:24px;bottom:24px;border:1.5px solid #000;box-sizing:border-box}
 .export-page>#doc,.export-page>div{position:relative;z-index:1}
-#page.write.left-margin{padding-left:112px}#page.left-margin{padding-left:112px}#page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:var(--margin-top,200px);height:var(--margin-height,0px);width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#page.left-margin #doc{padding-left:0}
-.export-page.left-margin::before{content:'الموضوع';position:absolute;left:18px;top:var(--margin-top,200px);height:var(--margin-height,0px);width:76px;box-sizing:border-box;border:1.5px solid #555;text-align:center;padding:8px 3px;font-size:18px;font-weight:700;line-height:1.5;color:#000;background:#fff}#doc div,#doc p{margin:0}
+#page.write.left-margin{padding-left:112px}#page.left-margin{padding-left:112px}#sideMargin{display:none;position:absolute;z-index:2;left:18px;top:var(--margin-top,200px);height:var(--margin-height,0px);width:76px;box-sizing:border-box;border:1.5px solid #555;padding:8px 4px;background:#fff;color:#000;text-align:center;font-family:'Times New Roman',Tahoma,serif;font-size:18px;font-weight:700;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;outline:none;cursor:text}#page.left-margin #sideMargin{display:block}#page.left-margin #sideMargin:focus{outline:2px solid #777;outline-offset:2px}#page.left-margin #doc{padding-left:0}
+.export-page #sideMargin{display:block;position:absolute;z-index:2;left:18px;top:var(--margin-top,200px);height:var(--margin-height,0px);width:76px;box-sizing:border-box;border:1.5px solid #555;padding:8px 4px;background:#fff;color:#000;text-align:center;font-family:'Times New Roman',Tahoma,serif;font-size:18px;font-weight:700;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}#doc div,#doc p{margin:0}
 
 /* Collapsible editing toolbar */
 .collapse-toggle-row{display:flex;justify-content:center;margin:0 0 4px}
@@ -57,7 +57,7 @@ header.tools-collapsed{padding-bottom:5px}
 </div>
 </header>
 <div class="tool-note">على الهاتف: اضغط داخل المستند لتكبير مساحة الكتابة، واستخدم A+ وA− لضبط وضوح الخط.</div><div id="msg" role="status"></div>
-<div id="wrap"><div id="page"><div id="logoBox"><img id="logo" alt="اللوجو"></div><div id="doc" contenteditable="true" spellcheck="false" aria-label="نص الصفحة"></div></div></div>
+<div id="wrap"><div id="page"><div id="logoBox"><img id="logo" alt="اللوجو"></div><div id="sideMargin" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="اكتب نص الهامش هنا">الموضوع</div><div id="doc" contenteditable="true" spellcheck="false" aria-label="نص الصفحة"></div></div></div>
 <script>(function(global2, factory) {
   typeof exports === "object" && typeof module !== "undefined" ? factory(exports) : typeof define === "function" && define.amd ? define(["exports"], factory) : (global2 = typeof globalThis !== "undefined" ? globalThis : global2 || self, factory(global2.docx = {}));
 })(this, function(exports2) {
@@ -20181,12 +20181,14 @@ var __async = (__this, __arguments, generator) => {
 const $=id=>document.getElementById(id), doc=$('doc'), logo=$('logo'), msg=t=>$('msg').textContent=t;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){msg('المتصفح مش قادر يحفظ المسودة، احفظ الملف Word')}};
-let pages=[],currentPage=0,leftMargin=get('leftMargin')==='1';
+let pages=[],currentPage=0,leftMargin=get('leftMargin')==='1',sideMarginText=get('sideMarginText')||'الموضوع';
+const sideMargin=$('sideMargin');sideMargin.innerText=sideMarginText;
 function marginMetrics(container,page,logoElement){const logoBottom=logoElement&&logoElement.offsetHeight?logoElement.offsetTop+logoElement.offsetHeight:56;const top=Math.max(0,logoBottom+8);const pageHeight=page.clientHeight||1123;return {top,height:Math.max(0,pageHeight-top-24)};}
 function applyPageMargin(){const page=$('page'),active=leftMargin&&currentPage===0;page.classList.toggle('left-margin',active);if(active){const m=marginMetrics(doc,page,$('logoBox'));page.style.setProperty('--margin-top',m.top+'px');page.style.setProperty('--margin-height',m.height+'px');}else{page.style.removeProperty('--margin-top');page.style.removeProperty('--margin-height');} $('toggleMargin').textContent=leftMargin?'إزالة الهامش الشمال':'＋ إضافة هامش شمال';$('toggleMargin').setAttribute('aria-pressed',String(leftMargin));}
 doc.addEventListener('input',()=>{if(currentPage===0&&leftMargin)requestAnimationFrame(applyPageMargin)});
+sideMargin.addEventListener('input',()=>{sideMarginText=sideMargin.innerText;put('sideMarginText',sideMarginText);});
 $('toggleMargin').onclick=()=>{leftMargin=!leftMargin;put('leftMargin',leftMargin?'1':'0');applyPageMargin();msg(leftMargin?'تمت إضافة هامش للصفحة الأولى فقط.':'تمت إزالة الهامش الشمال.');};
-function persistPages(){if(!Array.isArray(pages)||!pages.length)pages=[''];pages[currentPage]=doc.innerHTML;put('pages',JSON.stringify(pages));put('text',pages[0]||'');}
+function persistPages(){if(!Array.isArray(pages)||!pages.length)pages=[''];pages[currentPage]=doc.innerHTML;put('pages',JSON.stringify(pages));put('text',pages[0]||'');sideMarginText=sideMargin.innerText;put('sideMarginText',sideMarginText);}
 function updatePageStatus(){const el=$('pageStatus');if(el)el.textContent='صفحة '+(currentPage+1)+' من '+pages.length;$('prevPage').disabled=currentPage===0;$('nextPage').disabled=currentPage>=pages.length-1;$('deletePage').disabled=pages.length<=1;}
 function showPage(index){persistPages();currentPage=Math.max(0,Math.min(index,pages.length-1));doc.innerHTML=pages[currentPage]||'';applyPageMargin();updatePageStatus();doc.focus();}
 $('addPage').onclick=()=>{persistPages();pages.splice(currentPage+1,0,'');currentPage++;doc.innerHTML='';applyPageMargin();updatePageStatus();doc.focus();msg('تمت إضافة صفحة جديدة داخل نفس المستند.');};
@@ -20330,7 +20332,7 @@ async function word(){
   const cellContent=[...(logoParagraph?[logoParagraph]:[]),...(pageContent.length?pageContent:[new D.Paragraph({children:[]})])];
   if(leftMargin&&index===0){
    const noBorders={top:{style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},bottom:{style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},left:{style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},right:{style:D.BorderStyle.NONE,size:0,color:'FFFFFF'}};
-   const sideCell=new D.TableCell({width:{size:1100,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.TOP,borders:frameBorders,margins:{top:100,bottom:100,left:100,right:100},children:[new D.Paragraph({alignment:'center',bidirectional:true,children:[new D.TextRun({text:'الموضوع',rightToLeft:true,font:'Amiri',bold:true,size:24})]})]});
+   const marginLines=(sideMarginText||'').split(/\\r?\\n/);const sideParagraphs=marginLines.map((line,i)=>new D.Paragraph({alignment:'center',bidirectional:true,children:[new D.TextRun({text:line,rightToLeft:true,font:'Amiri',bold:i===0,size:24})]}));const sideCell=new D.TableCell({width:{size:1100,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.TOP,borders:frameBorders,margins:{top:100,bottom:100,left:100,right:100},children:sideParagraphs.length?sideParagraphs:[new D.Paragraph({children:[]})]});
    const contentCell=new D.TableCell({width:{size:8806,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.TOP,borders:noBorders,margins:{top:100,bottom:100,left:100,right:100},children:pageContent.length?pageContent:[new D.Paragraph({children:[]})]});
    const innerTable=new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},columnWidths:[1100,8806],layout:D.TableLayoutType.FIXED,bidi:false,rows:[new D.TableRow({height:{value:10800,rule:D.HeightRule.AT_LEAST},children:[sideCell,contentCell]})]});
    const outerCell=new D.TableCell({width:{size:9906,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.TOP,borders:frameBorders,margins:{top:100,bottom:100,left:100,right:100},children:[...(logoParagraph?[logoParagraph]:[]),innerTable]});
@@ -20364,7 +20366,7 @@ async function pdf(){
   if(logo.getAttribute('src')){const box=document.createElement('div');box.style.cssText='text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:20px';const im=logo.cloneNode();im.style.cssText='height:140px;max-width:360px;object-fit:contain;object-position:center';box.appendChild(im);page.appendChild(box)}
   else{const box=document.createElement('div');box.style.cssText='height:0;border-bottom:3px double #000;margin-bottom:20px';page.appendChild(box)}
   const content=document.createElement('div');content.innerHTML=html||'';content.style.cssText='overflow-wrap:anywhere;min-height:0;position:relative;z-index:1;';page.appendChild(content);
-  if(leftMargin&&index===0){const logoBox=page.querySelector('div');const top=logoBox?56+(logo.getAttribute('src')?140:0)+10+3+20+8:89;page.style.setProperty('--margin-top',top+'px');page.style.setProperty('--margin-height',(1123-top-24)+'px');}
+  if(leftMargin&&index===0){const logoBox=page.querySelector('div');const top=logoBox?56+(logo.getAttribute('src')?140:0)+10+3+20+8:89;page.style.setProperty('--margin-top',top+'px');page.style.setProperty('--margin-height',(1123-top-24)+'px');const margin=document.createElement('div');margin.id='sideMargin';margin.textContent=sideMarginText||'الموضوع';page.appendChild(margin);}
   root.appendChild(page);
  });
  const pagesEls=[...root.children];
